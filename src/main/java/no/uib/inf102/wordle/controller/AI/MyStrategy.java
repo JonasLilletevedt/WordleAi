@@ -12,7 +12,7 @@ public class MyStrategy implements IStrategy {
     private Dictionary dictionary;
     private WordleWordList guesses;
     // Possible answers left before switching strategy
-    private static int ANSWERS_LEFT_SWITCH_STRATEGY = 1000;
+    private static int ANSWERS_LEFT_SWITCH_STRATEGY = 4000;
 
     public MyStrategy(Dictionary dictionary) {
         this.dictionary = dictionary;
@@ -25,7 +25,7 @@ public class MyStrategy implements IStrategy {
         if (feedback != null) {
             guesses.eliminateWords(feedback);
         }
-        if(guesses.possibleAnswers().size()>ANSWERS_LEFT_SWITCH_STRATEGY){
+        if (guesses.possibleAnswers().size() > ANSWERS_LEFT_SWITCH_STRATEGY) {
             // Calculate letter frequencies for each position
             int wordLength = guesses.possibleAnswers().get(0).length();
             Map<Character, Integer>[] letterFrequencies = WordleUtils.letterFrequencies(wordLength, guesses);
@@ -40,16 +40,17 @@ public class MyStrategy implements IStrategy {
                 }
             }
             return bestWord;
-        }
-        else{
+        } else {
             // Best word and score
             String bestWord = null;
             double bestExpectedElimination = Double.MAX_VALUE;
-            // Calculate the word that eliminates the most options and has high feedback diversity
+            // Calculate the word that eliminates the most options and has high feedback
+            // diversity
             for (String word : guesses.possibleAnswers().parallelStream().collect(Collectors.toList())) {
-                double expectedRemainingWords = WordleUtils.calculateExpectedRemainingWords(word, guesses.possibleAnswers());
+                double expectedRemainingWords = WordleUtils.calculateExpectedRemainingWords(word,
+                        guesses.possibleAnswers());
                 // Prioritize word that removes most words from possibleanswers
-                if (expectedRemainingWords < bestExpectedElimination){
+                if (expectedRemainingWords < bestExpectedElimination) {
                     bestExpectedElimination = expectedRemainingWords;
                     bestWord = word;
                 }
